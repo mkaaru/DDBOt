@@ -1,0 +1,262 @@
+.splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #07111f;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    z-index: 9999;
+
+    /* ── Dot-grid background ── */
+    &__grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+            radial-gradient(circle, rgba(0, 200, 160, 0.18) 1px, transparent 1px);
+        background-size: 36px 36px;
+        pointer-events: none;
+        opacity: 0.55;
+    }
+
+    /* ── Ambient glows ── */
+    &__glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+        pointer-events: none;
+
+        &--top {
+            width: 600px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(0, 160, 255, 0.14) 0%, transparent 70%);
+            top: -160px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: splashPulse 5s ease-in-out infinite;
+        }
+
+        &--bottom {
+            width: 500px;
+            height: 350px;
+            background: radial-gradient(ellipse, rgba(0, 220, 150, 0.1) 0%, transparent 70%);
+            bottom: -140px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: splashPulse 5s ease-in-out infinite 2.5s;
+        }
+    }
+
+    /* ── Content stack ── */
+    &__content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        max-width: 520px;
+        width: 100%;
+        padding: 0 24px;
+    }
+
+    /* ── Logo ── */
+    &__logo-wrap {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(135deg, rgba(0, 200, 160, 0.5), rgba(0, 120, 255, 0.4));
+        box-shadow:
+            0 0 28px rgba(0, 220, 160, 0.4),
+            0 0 56px rgba(0, 120, 255, 0.2);
+        animation: logoGlow 3s ease-in-out infinite;
+    }
+
+    &__logo {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* ── Title — override global h1 pale-blue pill ── */
+    &__title {
+        font-size: 1.9rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.15em !important;
+        background: linear-gradient(90deg, #00d4ff 0%, #00e5a0 50%, #00d4ff 100%) !important;
+        background-size: 200% auto !important;
+        -webkit-background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        background-clip: text !important;
+        color: transparent !important;
+        animation: shimmer 3s linear infinite !important;
+        margin: 0 !important;
+        text-align: center !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        display: block !important;
+        box-shadow: none !important;
+    }
+
+    &__subtitle {
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+        color: rgba(168, 212, 245, 0.75);
+        margin: -10px 0 0;
+        text-align: center;
+    }
+
+    /* ── Three feature icons ── */
+    &__features {
+        display: flex;
+        gap: 40px;
+        align-items: flex-start;
+        justify-content: center;
+        margin: 4px 0;
+    }
+
+    &__feature {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    &__feature-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        background: rgba(0, 20, 40, 0.8);
+        border: 2px solid rgba(0, 220, 160, 0.5);
+        box-shadow:
+            0 0 16px rgba(0, 220, 160, 0.35),
+            inset 0 0 12px rgba(0, 200, 150, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: iconPulse 3s ease-in-out infinite;
+
+        .splash__feature:nth-child(2) & {
+            animation-delay: 0.5s;
+        }
+        .splash__feature:nth-child(3) & {
+            animation-delay: 1s;
+        }
+    }
+
+    &__feature-label {
+        font-size: 0.78rem;
+        color: rgba(168, 212, 245, 0.85);
+        letter-spacing: 0.03em;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    /* ── Horizontal progress bar ── */
+    &__bar-wrap {
+        width: 100%;
+        max-width: 340px;
+        margin: 2px 0;
+    }
+
+    &__bar {
+        position: relative;
+        width: 100%;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 99px;
+        overflow: visible;
+    }
+
+    &__bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, #0077cc 0%, #00d4ff 60%, #00e5a0 100%);
+        box-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+        transition: width 0.12s linear;
+        position: relative;
+        z-index: 1;
+    }
+
+    &__bar-glow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #00e5a0;
+        box-shadow: 0 0 12px 4px rgba(0, 229, 160, 0.8);
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    /* ── Status messages ── */
+    &__msg {
+        font-size: 0.9rem;
+        color: #00d4cc;
+        margin: 0;
+        text-align: center;
+        letter-spacing: 0.03em;
+        min-height: 1.3em;
+        animation: fadeIn 0.35s ease;
+    }
+
+    &__sub-msg {
+        font-size: 0.72rem;
+        color: rgba(120, 160, 220, 0.5);
+        margin: -8px 0 0;
+        font-style: italic;
+        text-align: center;
+        letter-spacing: 0.06em;
+        min-height: 1.1em;
+    }
+
+    /* ── Powered by Deriv ── */
+    &__powered {
+        font-size: 0.75rem;
+        color: rgba(168, 212, 245, 0.4);
+        letter-spacing: 0.08em;
+        margin: 4px 0 0;
+        text-align: center;
+    }
+}
+
+@keyframes splashPulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+}
+
+@keyframes logoGlow {
+    0%, 100% {
+        box-shadow: 0 0 28px rgba(0, 220, 160, 0.4), 0 0 56px rgba(0, 120, 255, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(0, 220, 160, 0.65), 0 0 80px rgba(0, 180, 255, 0.3);
+    }
+}
+
+@keyframes shimmer {
+    0%   { background-position: 0% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes iconPulse {
+    0%, 100% {
+        box-shadow: 0 0 16px rgba(0, 220, 160, 0.35), inset 0 0 12px rgba(0, 200, 150, 0.08);
+        border-color: rgba(0, 220, 160, 0.5);
+    }
+    50% {
+        box-shadow: 0 0 28px rgba(0, 220, 160, 0.65), inset 0 0 16px rgba(0, 200, 150, 0.15);
+        border-color: rgba(0, 220, 160, 0.85);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

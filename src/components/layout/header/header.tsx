@@ -1,6 +1,7 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
+import ApiTokenLogin from './ApiTokenLogin';
 import PWAInstallButton from '@/components/pwa-install-button';
 import { generateOAuthURL, standalone_routes } from '@/components/shared';
 import Button from '@/components/shared_ui/button';
@@ -31,6 +32,7 @@ type TAppHeaderProps = {
 const AppHeader = observer(({ isAuthenticating }: TAppHeaderProps) => {
     const { isDesktop } = useDevice();
     const { isAuthorizing, activeLoginid } = useApiBase();
+    const [showTokenModal, setShowTokenModal] = useState(false);
     const { client } = useStore() ?? {};
 
     const { data: activeAccount } = useActiveAccount({ allBalanceData: client?.all_accounts_balance });
@@ -137,41 +139,14 @@ const AppHeader = observer(({ isAuthenticating }: TAppHeaderProps) => {
                 <div className='auth-actions'>
                     <Button
                         tertiary
-                        onClick={async () => {
-                            clearAuthData(false);
-                            const getQueryParams = new URLSearchParams(window.location.search);
-                            const currency = getQueryParams.get('account') ?? '';
-                            const query_param_currency =
-                                currency || sessionStorage.getItem('query_param_currency') || 'USD';
-
-                            try {
-                                // First, explicitly wait for TMB status to be determined
-                                const tmbEnabled = await isTmbEnabled();
-                                // Now use the result of the explicit check
-                                if (tmbEnabled) {
-                                    await onRenderTMBCheck(true); // Pass true to indicate it's from login button
-                                } else {
-                                    // Always use OIDC if TMB is not enabled
-                                    try {
-                                        await requestOidcAuthentication({
-                                            redirectCallbackUri: `${window.location.origin}/callback`,
-                                            ...(query_param_currency
-                                                ? {
-                                                      state: {
-                                                          account: query_param_currency,
-                                                      },
-                                                  }
-                                                : {}),
-                                        });
-                                    } catch (err) {
-                                        handleOidcAuthFailure(err);
-                                        window.location.replace(generateOAuthURL());
-                                    }
-                                }
-                            } catch (error) {
-                                // eslint-disable-next-line no-console
-                                console.error(error);
-                            }
+                        onClick={() => setShowTokenModal(true)}
+                    >
+                        <Localize i18n_default_text='API Token' />
+                    </Button>
+                    <Button
+                        tertiary
+                        onClick={() => {
+                            import('@/utils/pkce-oauth').then(({ loginWithPKCE }) => loginWithPKCE());
                         }}
                     >
                         <Localize i18n_default_text='Log in' />
@@ -179,7 +154,7 @@ const AppHeader = observer(({ isAuthenticating }: TAppHeaderProps) => {
                     <Button
                         primary
                         onClick={() => {
-                            window.open(standalone_routes.signup);
+                            import('@/utils/pkce-oauth').then(({ signUpWithPKCE }) => signUpWithPKCE());
                         }}
                     >
                         <Localize i18n_default_text='Sign up' />
@@ -206,6 +181,8 @@ const AppHeader = observer(({ isAuthenticating }: TAppHeaderProps) => {
 
     if (client?.should_hide_header) return null;
     return (
+        <>
+        {showTokenModal && <ApiTokenLogin onClose={() => setShowTokenModal(false)} />}
         <Header
             className={clsx('app-header', {
                 'app-header--desktop': isDesktop,
@@ -225,6 +202,7 @@ const AppHeader = observer(({ isAuthenticating }: TAppHeaderProps) => {
             </Wrapper>
             {/* <PWAInstallModalTest /> */}
         </Header>
+        </>
     );
 });
 

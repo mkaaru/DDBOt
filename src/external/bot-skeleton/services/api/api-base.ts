@@ -189,6 +189,20 @@ class APIBase {
             localStorage.setItem('client_account_details', JSON.stringify(authorize?.account_list));
             localStorage.setItem('client.country', authorize?.country);
 
+            /* ── Ensure accountsList always has the active token ───────────────
+             * OAuth login writes accountsList via AuthWrapper before init() runs.
+             * API-token login only writes authToken.  Without this patch,
+             * client.getToken() returns '' and the trade engine throws "Please login"
+             * even though the user IS authenticated.
+             * ─────────────────────────────────────────────────────────────────── */
+            try {
+                const stored: Record<string, string> = JSON.parse(localStorage.getItem('accountsList') ?? '{}');
+                if (!stored[authorize.loginid]) {
+                    stored[authorize.loginid] = this.token;
+                    localStorage.setItem('accountsList', JSON.stringify(stored));
+                }
+            } catch (_) { /* non-critical */ }
+
             if (this.has_active_symbols) {
                 this.toggleRunButton(false);
             } else {
@@ -214,27 +228,32 @@ class APIBase {
     }
 
     async subscribe() {
-        const subscribeToStream = (streamName: string) => {
-            return doUntilDone(
+        /* ── Balance: try all-accounts first, fall back to active-account ── */
+        const balancePromise = this.api?.send({ balance: 1, subscribe: 1, account: 'all' });
+        if (balancePromise) {
+            this.current_auth_subscriptions.push(balancePromise as any);
+            (balancePromise as any).catch((err: any) => {
+                const code = err?.error?.code ?? err?.code ?? '';
+                if (code === 'PermissionDenied') {
+                    const fallback = this.api?.send({ balance: 1, subscribe: 1 });
+                    if (fallback) this.current_auth_subscriptions.push(fallback as any);
+                }
+            });
+        }
+
+        /* ── Other streams ── */
+        const subscribeToStream = (streamName: string) =>
+            doUntilDone(
                 () => {
-                    const subscription = this.api?.send({
-                        [streamName]: 1,
-                        subscribe: 1,
-                        ...(streamName === 'balance' ? { account: 'all' } : {}),
-                    });
-                    if (subscription) {
-                        this.current_auth_subscriptions.push(subscription);
-                    }
+                    const subscription = this.api?.send({ [streamName]: 1, subscribe: 1 });
+                    if (subscription) this.current_auth_subscriptions.push(subscription);
                     return subscription;
                 },
                 [],
                 this
             );
-        };
 
-        const streamsToSubscribe = ['balance', 'transaction', 'proposal_open_contract'];
-
-        await Promise.all(streamsToSubscribe.map(subscribeToStream));
+        await Promise.all(['transaction', 'proposal_open_contract'].map(subscribeToStream));
     }
 
     getActiveSymbols = async () => {
