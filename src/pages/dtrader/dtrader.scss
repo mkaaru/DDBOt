@@ -1,0 +1,602 @@
+.dtrader {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 58px);
+    overflow: hidden;
+    background: #f5f5f5;
+    font-family: 'IBM Plex Sans', 'Inter', sans-serif;
+    font-size: 14px;
+
+    // ── Market bar ────────────────────────────────────────
+    &__market-bar {
+        position: relative;
+        background: #fff;
+        border-bottom: 1px solid #e8e8e8;
+        z-index: 20;
+    }
+
+    &__market-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        cursor: pointer;
+        user-select: none;
+        width: fit-content;
+
+        &:hover { background: #f9f9f9; }
+    }
+
+    &__market-spark {
+        flex-shrink: 0;
+    }
+
+    &__market-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    &__market-name {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #1a1a1a;
+    }
+
+    &__market-price {
+        font-size: 0.82rem;
+        color: #555;
+    }
+
+    &__market-delta {
+        &.pos { color: #27ae60; }
+        &.neg { color: #e74c3c; }
+    }
+
+    &__chevron {
+        font-size: 0.7rem;
+        color: #999;
+        margin-left: 4px;
+    }
+
+    &__market-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 280px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+        max-height: 300px;
+        overflow-y: auto;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    &__market-item {
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 0.86rem;
+        color: #333;
+        border-bottom: 1px solid #f5f5f5;
+
+        &:hover { background: #f0f5ff; }
+
+        &--active {
+            background: #1a6b3a;
+            color: #fff;
+        }
+    }
+
+    // ── Body layout ──────────────────────────────────────
+    &__body {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+    }
+
+    // ── Chart area ───────────────────────────────────────
+    &__chart-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        background: #fff;
+        border-right: 1px solid #e8e8e8;
+        min-width: 0;
+    }
+
+    &__chart-tools {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 5;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &__tool-btn {
+        width: 30px;
+        height: 30px;
+        background: rgba(255,255,255,0.9);
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.78rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+
+        &:hover { background: #f0f4ff; border-color: #999; }
+    }
+
+    &__chart-frame {
+        flex: 1;
+        width: 100%;
+        border: none;
+        min-height: 0;
+    }
+
+    &__chart-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 12px;
+        background: #fff;
+        border-top: 1px solid #eee;
+        font-size: 0.72rem;
+        color: #888;
+    }
+
+    &__risk-badge {
+        background: #f5c518;
+        color: #333;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 3px;
+    }
+
+    &__chart-time {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // ── Trade types panel (middle) ────────────────────────
+    &__types-panel {
+        width: 220px;
+        flex-shrink: 0;
+        background: #fff;
+        border-right: 1px solid #e8e8e8;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    &__types-header {
+        padding: 12px 16px 6px;
+        border-bottom: 1px solid #eee;
+    }
+
+    &__types-title {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #1a1a1a;
+    }
+
+    &__search-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-bottom: 1px solid #eee;
+    }
+
+    &__search-icon {
+        font-size: 0.8rem;
+        color: #aaa;
+    }
+
+    &__search {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 0.85rem;
+        color: #333;
+        background: transparent;
+
+        &::placeholder { color: #bbb; }
+    }
+
+    &__filters {
+        display: flex;
+        flex-direction: column;
+        padding: 8px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    &__filter-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 16px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        font-size: 0.86rem;
+        color: #444;
+
+        &:hover { background: #f5f5f5; }
+
+        &--active {
+            background: #f0f5ff;
+            color: #0066cc;
+            font-weight: 600;
+            border-left: 3px solid #0066cc;
+            padding-left: 13px;
+        }
+    }
+
+    &__new-badge {
+        background: #e74c3c;
+        color: #fff;
+        font-size: 0.6rem;
+        padding: 1px 5px;
+        border-radius: 3px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+    }
+
+    &__learn-row {
+        padding: 8px 16px;
+        border-bottom: 1px solid #eee;
+    }
+
+    &__learn-link {
+        font-size: 0.78rem;
+        color: #0066cc;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__trade-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 0;
+    }
+
+    &__trade-group {
+        padding: 10px 16px 4px;
+        font-size: 0.73rem;
+        font-weight: 700;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    &__trade-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-size: 0.86rem;
+        color: #333;
+
+        &:hover { background: #f5f5f5; }
+
+        &--active {
+            background: #f0f5ff;
+            color: #0066cc;
+            font-weight: 600;
+            border-left: 3px solid #0066cc;
+            padding-left: 13px;
+        }
+    }
+
+    &__trade-icon {
+        font-size: 1rem;
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    // ── Config panel (right) ──────────────────────────────
+    &__config-panel {
+        width: 240px;
+        flex-shrink: 0;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    &__config-header {
+        padding: 8px 14px 6px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    &__config-learn {
+        font-size: 0.73rem;
+        color: #0066cc;
+        text-decoration: none;
+        text-align: right;
+
+        &:hover { text-decoration: underline; }
+    }
+
+    &__config-trade-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__config-icon {
+        font-size: 1rem;
+        color: #555;
+    }
+
+    &__config-name {
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #1a1a1a;
+    }
+
+    &__config-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    // ── Fields ────────────────────────────────────────────
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        label {
+            font-size: 0.78rem;
+            color: #666;
+            font-weight: 600;
+        }
+    }
+
+    &__stake-field {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: -6px;
+    }
+
+    &__payout-label {
+        font-size: 0.78rem;
+        color: #666;
+        font-weight: 600;
+    }
+
+    // ── Ticks slider ─────────────────────────────────────
+    &__ticks-slider {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        input[type='range'] {
+            width: 100%;
+            accent-color: #ff6444;
+            height: 4px;
+        }
+    }
+
+    &__ticks-dots {
+        display: flex;
+        justify-content: space-between;
+        padding: 0 2px;
+    }
+
+    &__ticks-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ddd;
+
+        &--fill { background: #ff6444; }
+    }
+
+    &__ticks-val {
+        font-size: 0.78rem;
+        color: #555;
+        font-weight: 600;
+        text-align: center;
+        margin-top: 2px;
+    }
+
+    &__range {
+        width: 100%;
+        accent-color: #ff6444;
+    }
+
+    // ── Digit grid ────────────────────────────────────────
+    &__digit-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 4px;
+    }
+
+    &__digit-btn {
+        padding: 8px 0;
+        border: 1px solid #e0e0e0;
+        background: #f8f8f8;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #333;
+        text-align: center;
+        transition: all 0.15s;
+
+        &:hover { border-color: #999; background: #f0f0f0; }
+
+        &--active {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+    }
+
+    // ── Stake row ─────────────────────────────────────────
+    &__stake-row {
+        display: flex;
+        align-items: center;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    &__stake-btn {
+        width: 36px;
+        height: 36px;
+        border: none;
+        background: #f5f5f5;
+        cursor: pointer;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #555;
+        flex-shrink: 0;
+
+        &:hover { background: #ebebeb; }
+    }
+
+    &__stake-input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-align: center;
+        color: #1a1a1a;
+        background: transparent;
+        min-width: 0;
+    }
+
+    &__stake-currency {
+        font-size: 0.75rem;
+        color: #888;
+        padding-right: 8px;
+        flex-shrink: 0;
+    }
+
+    // ── Payout info ───────────────────────────────────────
+    &__payout-info {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.78rem;
+        color: #555;
+        margin-bottom: 4px;
+
+        strong { color: #1a1a1a; }
+    }
+
+    &__info-icon {
+        color: #bbb;
+        font-size: 0.72rem;
+        cursor: help;
+    }
+
+    &__payout-over, &__payout-under {
+        display: flex;
+        flex-direction: column;
+    }
+
+    // ── Over / Under buttons ─────────────────────────────
+    &__over-btn, &__under-btn {
+        width: 100%;
+        padding: 10px 14px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: opacity 0.15s;
+
+        &:hover { opacity: 0.88; }
+        &:active { transform: scale(0.98); }
+    }
+
+    &__over-btn {
+        background: #27ae60;
+        color: #fff;
+    }
+
+    &__under-btn {
+        background: #e74c3c;
+        color: #fff;
+    }
+
+    &__pct {
+        font-size: 0.85rem;
+        font-weight: 700;
+        opacity: 0.9;
+    }
+
+    // ── Rate / Multiplier buttons ─────────────────────────
+    &__rate-btns, &__multiplier-btns {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    &__rate-btn, &__mult-btn {
+        flex: 1;
+        min-width: 36px;
+        padding: 5px 4px;
+        border: 1px solid #ddd;
+        background: #f8f8f8;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-align: center;
+
+        &--active {
+            background: #1a6b3a;
+            color: #fff;
+            border-color: #1a6b3a;
+        }
+    }
+
+    // ── Meta info ─────────────────────────────────────────
+    &__meta {
+        font-size: 0.8rem;
+        color: #555;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        overflow: hidden;
+
+        div {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 10px;
+            border-bottom: 1px solid #f0f0f0;
+
+            &:last-child { border-bottom: none; }
+        }
+    }
+}
